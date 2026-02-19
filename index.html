@@ -1,0 +1,72 @@
+<!-- Combined KYC + Dashboard. After OTP success dashboard loads -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPS System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+body{margin:0;font-family:Poppins,Arial;background:#f3f7fb}
+#kycContainer{display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364)}
+.phone{width:360px;height:720px;border-radius:32px;background:rgba(255,255,255,.08);backdrop-filter:blur(18px);color:#fff;padding:20px}
+.page{display:none;text-align:center}
+.active{display:block}
+button{background:#0a74da;color:#fff;border:none;padding:12px 18px;border-radius:8px;margin-top:15px}
+input{padding:10px;border-radius:8px;border:none;margin-top:10px;width:80%}
+
+/* DASHBOARD */
+#dashboard{display:none}
+.sidebar{width:240px;background:#fff;height:100vh;position:fixed;padding:20px;border-right:1px solid #ddd}
+.main{margin-left:260px;padding:20px}
+.card{background:#fff;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.progress{height:8px;background:#cce5ff;border-radius:5px;overflow:hidden}
+.progress div{height:100%;background:#0a74da;width:100%}
+</style>
+</head>
+<body>
+
+<!-- KYC FLOW -->
+<div id="kycContainer">
+<div class="phone">
+<div id="phonePage" class="page active">
+<h2>Enter Mobile</h2>
+<input id="phoneInput" maxlength="10"><br>
+<button onclick="savePhone()">Continue</button>
+</div>
+<div id="scanPage" class="page">
+<video id="video" autoplay playsinline style="width:100%"></video><br>
+<button onclick="capture()">Capture</button>
+</div>
+<div id="otpPage" class="page">
+<p>OTP sent</p>
+<input id="otpInput"><br>
+<button onclick="verifyOTP()">Verify</button>
+<p id="showOTP"></p>
+</div>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<div class="sidebar">
+<h2>NPS</h2>
+<p>Dashboard</p><p>Contributions</p><p>KYC Status</p>
+</div>
+<div class="main">
+<h1>NPS Subscriber Dashboard</h1>
+<div class="card"><h3>PRAN Generated</h3><div class="progress"><div></div></div></div>
+<div class="card"><h3>KYC Completed</h3><div class="progress"><div></div></div></div>
+<div class="card"><h3>Total Contribution ₹2,00,000</h3></div>
+</div>
+</div>
+
+<script>
+let phone="",otp="",stream;const video=document.getElementById('video');
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function savePhone(){phone=document.getElementById('phoneInput').value;if(phone.length!=10)return alert('Invalid');navigator.mediaDevices.getUserMedia({video:true}).then(s=>{stream=s;video.srcObject=s;show('scanPage');});}
+async function capture(){otp=Math.floor(100000+Math.random()*900000);document.getElementById('showOTP').innerText='OTP: '+otp;stream.getTracks().forEach(t=>t.stop());show('otpPage');}
+function verifyOTP(){if(document.getElementById('otpInput').value==otp){document.getElementById('kycContainer').style.display='none';document.getElementById('dashboard').style.display='block';}else alert('Wrong OTP');}
+</script>
+</body>
+</html>
